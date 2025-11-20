@@ -1,0 +1,11 @@
+python-dotenv
+numpy
+scipy
+librosa
+torch
+scikit-learn
+PyQt5
+vispy
+sounddevice
+tqdm
+matplotlib

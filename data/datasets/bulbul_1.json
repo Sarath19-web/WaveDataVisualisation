@@ -1,0 +1,6 @@
+{
+    "audio_path": "data/audio/bulbul_1.wav",
+    "sr": 44100,
+    "frame_rate": 60,
+    "n_frames": 2604
+}

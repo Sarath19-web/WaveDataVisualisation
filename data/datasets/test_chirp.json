@@ -1,0 +1,6 @@
+{
+    "audio_path": "data/audio/test_chirp.wav",
+    "sr": 44100,
+    "frame_rate": 60,
+    "n_frames": 301
+}
