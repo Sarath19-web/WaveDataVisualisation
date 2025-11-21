@@ -11,7 +11,7 @@ class FeatureExtractor:
         self.hop_length = hop_length
 
     @time_execution
-    def extract_features(self, y: np.ndarray) -> np.ndarray:
+    def extract_features(self, y: np.ndarray) -> tuple:
         logger.info("Extracting features...")
         
         # MFCCs (Timbre)
@@ -23,7 +23,7 @@ class FeatureExtractor:
         # Spectral Centroid (Brightness)
         centroid = librosa.feature.spectral_centroid(y=y, sr=self.sr, hop_length=self.hop_length)
         
-        # RMS Amplitude (Loudness)
+        # RMS Amplitude (Loudness) - for sound detection
         rms = librosa.feature.rms(y=y, hop_length=self.hop_length)
         
         # Spectral Bandwidth
@@ -39,4 +39,9 @@ class FeatureExtractor:
         features = np.vstack([mfcc, chroma, centroid, rms, bandwidth, rolloff, zcr])
         
         # Transpose to (n_frames, n_features)
-        return features.T
+        features_transposed = features.T
+        
+        # Return features and amplitude separately
+        amplitude = rms.flatten()  # 1D array of RMS values per frame
+        
+        return features_transposed, amplitude

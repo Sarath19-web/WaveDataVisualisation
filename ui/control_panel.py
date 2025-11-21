@@ -1,11 +1,13 @@
-from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QSlider, QLabel, QSpinBox, QFrame
+from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QSlider, QLabel, QSpinBox, QFrame, QCheckBox
 from PyQt5.QtCore import Qt, pyqtSignal
+from .spectral_scale import SpectralScale
 
 class ControlPanel(QWidget):
     play_clicked = pyqtSignal()
     pause_clicked = pyqtSignal()
     restart_clicked = pyqtSignal()
     params_changed = pyqtSignal(int, float, int) # size, speed, trail
+    fade_toggled = pyqtSignal(bool)  # New signal for fade toggle
 
     def __init__(self):
         super().__init__()
@@ -89,6 +91,30 @@ class ControlPanel(QWidget):
         self.trail_group = self.create_trail_group("TRAIL LENGTH", 0, 500, 50)
         layout.addWidget(self.trail_group['widget'])
         
+        # Fade Toggle (Checkbox)
+        self.fade_checkbox = QCheckBox("FADE OLD POINTS (70+)")
+        self.fade_checkbox.setChecked(True)  # Enabled by default
+        self.fade_checkbox.setStyleSheet("""
+            QCheckBox {
+                color: #FFFFFF;
+                spacing: 5px;
+            }
+            QCheckBox::indicator {
+                width: 15px;
+                height: 15px;
+                border: 1px solid #FFFFFF;
+                background-color: #000000;
+            }
+            QCheckBox::indicator:checked {
+                background-color: #FFFFFF;
+            }
+        """)
+        layout.addWidget(self.fade_checkbox)
+        
+        # Spectral Scale
+        self.spectral_scale = SpectralScale()
+        layout.addWidget(self.spectral_scale)
+        
         layout.addStretch() # Push everything to the left
         
         self.setLayout(layout)
@@ -102,6 +128,7 @@ class ControlPanel(QWidget):
         self.slider_speed['slider'].valueChanged.connect(self.emit_params)
         self.trail_group['slider'].valueChanged.connect(self.sync_trail_spin)
         self.trail_group['spin'].valueChanged.connect(self.sync_trail_slider)
+        self.fade_checkbox.stateChanged.connect(lambda state: self.fade_toggled.emit(state == Qt.Checked))
 
     def create_slider_group(self, label_text, min_val, max_val, default):
         widget = QWidget()

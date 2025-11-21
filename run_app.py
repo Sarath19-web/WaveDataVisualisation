@@ -20,7 +20,8 @@ def main():
 
     elif args.demo:
         audio_path = args.demo
-        filename = os.path.basename(audio_path).replace(".wav", ".npz")
+        # Remove any audio extension and add .npz
+        filename = os.path.splitext(os.path.basename(audio_path))[0] + ".npz"
         dataset_path = os.path.join(DATASETS_DIR, filename)
         
         if not os.path.exists(dataset_path):

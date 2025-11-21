@@ -14,7 +14,8 @@ def save_dataset(result: AnalysisResult, output_path: str):
         reduced_timbre=result.reduced_timbre,
         reduced_pitch=result.reduced_pitch,
         reduced_centroid_amp=result.reduced_centroid_amp,
-        labels=result.labels
+        labels=result.labels,
+        amplitude=result.amplitude  # Save amplitude
     )
     
     meta_path = output_path.replace(".npz", ".json")
@@ -28,7 +29,7 @@ def save_dataset(result: AnalysisResult, output_path: str):
 
 def load_dataset(path: str) -> AnalysisResult:
     logger.info(f"Loading dataset from {path}")
-    data = np.load(path)
+    data = np.load(path, allow_pickle=True)
     meta_path = path.replace(".npz", ".json")
     with open(meta_path, "r") as f:
         meta = json.load(f)
@@ -41,5 +42,6 @@ def load_dataset(path: str) -> AnalysisResult:
         labels=data["labels"],
         audio_path=meta["audio_path"],
         sr=meta["sr"],
-        frame_rate=meta["frame_rate"]
+        frame_rate=meta["frame_rate"],
+        amplitude=data.get("amplitude", None)  # Load amplitude if available
     )

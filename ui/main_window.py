@@ -30,7 +30,6 @@ class MainWindow(QMainWindow):
         central.setLayout(layout)
         
         # VisPy Canvas
-        # We use a single canvas with a grid for the 3 views
         self.canvas = scene.SceneCanvas(keys='interactive', show=True, bgcolor='black')
         
         # Create grid layout in VisPy
@@ -55,9 +54,9 @@ class MainWindow(QMainWindow):
         
         # Timer & Audio
         self.timer = QTimer()
-        self.timer.setInterval(int(1000 / 60)) # 60 FPS
+        self.timer.setInterval(int(1000 / 60))
         self.timer.timeout.connect(self.update_frame)
-        self.current_frame = 0
+        self.current_frame = -1  # Start empty
         self.playing = False
         
         # Connect Controls
@@ -73,8 +72,7 @@ class MainWindow(QMainWindow):
         if not self.playing:
             self.playing = True
             self.timer.start()
-            # Calculate start sample
-            start_sample = int((self.current_frame / 60) * self.fs)
+            start_sample = int((max(0, self.current_frame) / 60) * self.fs)
             sd.play(self.audio_data[start_sample:], self.fs)
 
     def pause(self):
@@ -84,8 +82,11 @@ class MainWindow(QMainWindow):
 
     def restart(self):
         self.pause()
-        self.current_frame = 0
-        self.update_frame()
+        self.current_frame = -1
+        # Reset plotted frames
+        self.g_timbre.reset()
+        self.g_pitch.reset()
+        self.g_amp.reset()
 
     def update_frame(self):
         if self.playing:
@@ -94,10 +95,29 @@ class MainWindow(QMainWindow):
         if self.current_frame >= len(self.result.features):
             self.restart()
             return
-
-        self.g_timbre.update(self.current_frame)
-        self.g_pitch.update(self.current_frame)
-        self.g_amp.update(self.current_frame)
+        
+        # Skip if frame is negative
+        if self.current_frame < 0:
+            return
+        
+        # Check if current frame has sound (only plot for clear birdsong)
+        has_sound = True
+        if hasattr(self.result, 'amplitude') and self.result.amplitude is not None:
+            # Higher threshold - only plot during strong/clear birdsong
+            amplitude_threshold = 0.008  # ~85th percentile
+            current_amplitude = self.result.amplitude[self.current_frame]
+            has_sound = current_amplitude >= amplitude_threshold
+        
+        # Only update visualization when there's sound
+        if has_sound:
+            self.g_timbre.update(self.current_frame)
+            self.g_pitch.update(self.current_frame)
+            self.g_amp.update(self.current_frame)
+        else:
+            # During silence, just update camera
+            self.g_timbre.camera.update()
+            self.g_pitch.camera.update()
+            self.g_amp.camera.update()
 
     def update_params(self, size, speed, trail):
         self.g_timbre.set_params(size, speed, trail)

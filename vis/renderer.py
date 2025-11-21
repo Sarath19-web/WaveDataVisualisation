@@ -86,7 +86,8 @@ class BaseGraph:
         self.current_frame = 0
         self.trail_length = 100
         self.point_size = 0.01  # Tiny points
-        self.box_size_base =0.5
+        self.box_size_base = 0.5
+        self.plotted_frames = []  # Track frames with sound
 
     def update(self, frame_idx: int):
         """Update visualization - LIVE progressive plotting."""
@@ -95,8 +96,11 @@ class BaseGraph:
             return
 
         # Get all points UP TO current frame (progressive)
-        visible_data = self.data[:frame_idx+1]
-        visible_labels = self.labels[:frame_idx+1]
+        if frame_idx not in self.plotted_frames:
+            self.plotted_frames.append(frame_idx)
+        visible_indices = sorted(self.plotted_frames)
+        visible_data = self.data[visible_indices]
+        visible_labels = self.labels[visible_indices]
         n_visible = len(visible_data)
         
         # Generate colors for visible points
@@ -217,6 +221,10 @@ class BaseGraph:
         self.point_size = point_size
         self.camera.set_speed(speed)
         self.trail_length = trail_length
+    
+    def reset(self):
+        """Reset plotted frames for restart."""
+        self.plotted_frames = []
     
     def toggle_color_mode(self, use_cluster_colors):
         """Toggle between cluster colors and unified neon."""

@@ -18,7 +18,7 @@ def run_analysis(audio_path: str, output_dir: str) -> str:
     
     # Extract Features
     extractor = FeatureExtractor(sr=SAMPLE_RATE, hop_length=hop_length)
-    features = extractor.extract_features(audio_data.y)
+    features, amplitude = extractor.extract_features(audio_data.y)
     
     # Reduce & Cluster
     reducer = Reducer()
@@ -36,11 +36,13 @@ def run_analysis(audio_path: str, output_dir: str) -> str:
         labels=labels,
         audio_path=audio_path,
         sr=SAMPLE_RATE,
-        frame_rate=AUDIO_FRAME_RATE
+        frame_rate=AUDIO_FRAME_RATE,
+        amplitude=amplitude  # Add amplitude for sound detection
     )
     
     # Save
-    filename = os.path.basename(audio_path).replace(".wav", ".npz")
+    # Remove any audio extension and add .npz
+    filename = os.path.splitext(os.path.basename(audio_path))[0] + ".npz"
     output_path = os.path.join(output_dir, filename)
     save_dataset(result, output_path)
     

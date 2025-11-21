@@ -18,3 +18,4 @@ class AnalysisResult:
     audio_path: str
     sr: int
     frame_rate: int
+    amplitude: Optional[np.ndarray] = None  # RMS amplitude for sound detection
